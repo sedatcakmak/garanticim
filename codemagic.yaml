@@ -33,7 +33,7 @@ workflows:
     publishing:
       google_play:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-        track: internal       # güvenli varsayılan; canlıya almak için production yap
+        track: alpha          # Closed testing - Alpha
         submit_as_draft: true
       email:
         recipients:
