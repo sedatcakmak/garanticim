@@ -60,18 +60,12 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
-      groups:
-        - release-secrets   # GOOGLE_SERVICE_INFO (base64 GoogleService-Info.plist)
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.cakmakstudios.garanticim
       vars:
         PACKAGE_NAME: "com.cakmakstudios.garanticim"
     scripts:
-      - name: Firebase yapılandırması (repoda yok, ortam değişkeninden yazılır)
-        script: |
-          echo "$GOOGLE_SERVICE_INFO" | base64 --decode > ios/Runner/GoogleService-Info.plist
-          test -s ios/Runner/GoogleService-Info.plist
       - name: Flutter bağımlılıkları (SPM kapalı)
         script: |
           flutter config --no-enable-swift-package-manager
