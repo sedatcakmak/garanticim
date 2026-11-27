@@ -10,14 +10,10 @@ workflows:
     environment:
       flutter: stable
       groups:
-        - release-secrets   # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS + ANDROID_GOOGLE_SERVICE (base64 google-services.json)
+        - release-secrets   # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
       android_signing:
         - upload-keystore
     scripts:
-      - name: Firebase yapılandırması (repoda yok, ortam değişkeninden yazılır)
-        script: |
-          echo "$ANDROID_GOOGLE_SERVICE" | base64 --decode > android/app/google-services.json
-          test -s android/app/google-services.json
       - name: Flutter bağımlılıkları
         script: |
           flutter clean

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "750022276535",
+    "project_id": "garanticim-db",
+    "storage_bucket": "garanticim-db.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:750022276535:android:e924bedf487b6d2a59e432",
+        "android_client_info": {
+          "package_name": "com.cakmakstudios.garanticim"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDB4S2JeVwz2uAwxKkdrnq4FJveuCEUFI8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
