@@ -1,0 +1,101 @@
+workflows:
+  android:
+    name: Android App
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.pub-cache
+    environment:
+      flutter: stable
+      groups:
+        - release-secrets   # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS + ANDROID_GOOGLE_SERVICE (base64 google-services.json)
+      android_signing:
+        - upload-keystore
+    scripts:
+      - name: Firebase yapılandırması (repoda yok, ortam değişkeninden yazılır)
+        script: |
+          echo "$ANDROID_GOOGLE_SERVICE" | base64 --decode > android/app/google-services.json
+          test -s android/app/google-services.json
+      - name: Flutter bağımlılıkları
+        script: |
+          flutter clean
+          flutter pub get
+      - name: Android key.properties oluştur (build.gradle.kts bunu okuyor, dosya gitignore'lu)
+        script: |
+          cat > android/key.properties <<EOT
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=$CM_KEYSTORE_PATH
+          EOT
+      - name: Android AAB (release)
+        script: flutter build appbundle --release
+    artifacts:
+      - build/**/outputs/**/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal       # güvenli varsayılan; canlıya almak için production yap
+        submit_as_draft: true
+      email:
+        recipients:
+          - sedat1cakmak@gmail.com
+        notify:
+          success: true
+          failure: true
+
+  ios:
+    name: iOS App
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    cache:
+      cache_paths:
+        - $HOME/Library/Caches/CocoaPods
+        - $HOME/.pub-cache
+    integrations:
+      app_store_connect: appstore-publisher
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        - release-secrets   # GOOGLE_SERVICE_INFO (base64 GoogleService-Info.plist)
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.cakmakstudios.garanticim
+      vars:
+        PACKAGE_NAME: "com.cakmakstudios.garanticim"
+    scripts:
+      - name: Firebase yapılandırması (repoda yok, ortam değişkeninden yazılır)
+        script: |
+          echo "$GOOGLE_SERVICE_INFO" | base64 --decode > ios/Runner/GoogleService-Info.plist
+          test -s ios/Runner/GoogleService-Info.plist
+      - name: Flutter bağımlılıkları (SPM kapalı)
+        script: |
+          flutter config --no-enable-swift-package-manager
+          flutter clean
+          flutter pub get
+      - name: iOS code signing
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$PACKAGE_NAME" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: iOS IPA (release)
+        script: flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false   # güvenli varsayılan; mağaza incelemesine göndermek için true yap
+      email:
+        recipients:
+          - sedat1cakmak@gmail.com
+        notify:
+          success: true
+          failure: true
